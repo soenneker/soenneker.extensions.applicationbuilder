@@ -51,7 +51,14 @@ public static class ApplicationBuilderExtension
     /// </remarks>
     public static void AddDeveloperExceptionPage(this IApplicationBuilder app, IConfiguration configuration)
     {
-        var enabled = configuration.GetValue<bool>("DeveloperExceptionPage");
+        const string key = "DeveloperExceptionPage";
+        string? setting = configuration[key];
+        if (setting is null)
+            return;
+
+        // Keep the configuration binder's diagnostics for invalid settings.
+        if (!bool.TryParse(setting, out bool enabled))
+            enabled = configuration.GetValue<bool>(key);
 
         if (!enabled)
             return;
